@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pet Care Data Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,"Segoe UI",Arial,sans-serif;background:#fff8ee;color:#2b2a33}
+header{background:#2f7d6d;color:#fff;padding:10px 18px}h1{margin:0;font-size:1.45em}header p{margin:4px 0 0}
+#app{display:grid;grid-template-columns:minmax(270px,370px) 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:850px){#app{grid-template-columns:1fr}}
+aside,main section,.box{background:#fff;border:2px solid #e3d5bf;border-radius:14px;padding:12px}
+button,select,input,textarea{font:inherit}
+button{min-height:44px;min-width:44px;border:2px solid #2f7d6d;background:#fff;color:#1d5a4d;border-radius:10px;padding:4px 12px;cursor:pointer;margin:2px}
+button:hover{background:#e6f4f0}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #e0662c;outline-offset:2px}
+button.pri,button[aria-pressed=true],nav button.on{background:#2f7d6d;color:#fff}
+button.sm{min-height:38px;padding:2px 8px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+textarea,input[type=text],input.lab,select{border:2px solid #cdbfa5;border-radius:8px;padding:6px 8px;width:100%}
+textarea{min-height:70px}
+.f{background:#fff0a8;border-bottom:3px solid #e0662c;cursor:pointer;padding:0 3px;border-radius:4px}.f.on{background:#e0662c;color:#fff}
+.card,.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:2px solid #e3d5bf;border-radius:10px;padding:6px 8px;margin:6px 0;background:#fffdf8;list-style:none}
+.row.sel{border-color:#e0662c;background:#fff0e6}ul{padding:0;margin:0}.n{flex:1;font-size:.9em;color:#555}.row .lab{width:150px;flex:0 0 auto}
+.sw{width:18px;height:18px;border-radius:4px;border:2px solid #333}
+.warn{background:#fff3cd;border:2px solid #e0a800;border-radius:10px;padding:10px;margin:8px 0}.ok{background:#e6f4f0;border:2px solid #2f7d6d;border-radius:10px;padding:10px;margin:8px 0}
+#status{min-height:1.4em;font-weight:600;color:#a33}
+svg{max-width:100%;height:auto;background:#fff}svg text{font-family:inherit}[data-i]{cursor:pointer}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+table{border-collapse:collapse}td,th{border:2px solid #999;padding:4px 10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.tools label{display:block;font-size:.9em;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+#tour{position:fixed;inset:0;pointer-events:none;z-index:50}#spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(30,30,40,.6);outline:4px solid #ffd54a;transition:all .7s ease}#tbar{height:5px;background:#eee;border-radius:3px;margin-bottom:8px;overflow:hidden}#tbar i{display:block;height:100%;width:0;background:#e0662c}#tip{position:fixed;pointer-events:auto;background:#fff;border:3px solid #e0662c;border-radius:14px;padding:12px 14px;width:min(340px,calc(100vw - 24px));box-shadow:0 6px 24px rgba(0,0,0,.3)}#tip b{font-size:1.1em;color:#a8420f}#tip p{margin:6px 0 10px}#review{display:none}[hidden]{display:none!important}
+@media print{#tour,#tourbtn,header,aside,nav,#status,section:not(#t4),.noprint{display:none!important}#app{display:block}#t4{display:block!important;border:0}}
+</style></head><body>
+<header><h1>🐾 Pet Care Data Studio <button class="sm" id="tourbtn" data-tour="start" style="font-size:.6em;vertical-align:middle">🧭 Replay tutorial</button></h1>
+<p>Our school is preparing messages for families who are thinking about getting a pet. Read the article. Decide what you want families to notice. Choose useful information, organise it and create a graph that supports your message.</p></header>
+<nav id="acts" aria-label="Choose an activity" style="padding:10px 14px 0;margin:0"><button data-act="activity" data-id="a" aria-pressed="true">Activity 1 · Caring for Animals in Singapore</button><button data-act="activity" data-id="b" aria-pressed="false">Activity 2 · When Pets Are Left Behind</button></nav>
+<div id="app">
+<aside id="art"></aside>
+<main>
+<nav id="tabs"><button data-act="tab" data-id="1">1 Question</button><button data-act="tab" data-id="2">2 Organise <span id="cnt"></span></button><button data-act="tab" data-id="3">3 Graph</button><button data-act="tab" data-id="4">4 Review</button></nav>
+<div id="status" role="status" aria-live="polite"></div>
+
+<section id="t1"><h2>What would you like your graph to help families notice?</h2>
+<textarea id="q" aria-label="My question" placeholder="Type your question here. You can change it later."></textarea>
+<button data-act="starters">Help me get started</button><div id="st" hidden></div>
+<p>Next: collect the facts you need from the article, then open <b>Organise</b>.</p></section>
+
+<section id="t2" hidden><h2>My evidence</h2><p><small>Facts you collect appear here. Tick a box to put that fact in your graph; untick it to leave it out.</small></p>
+<ul id="org"></ul>
+<div class="tools"><button data-act="undo">↶ Undo</button><button data-act="reset" id="rst">Start again</button></div>
+<div id="calc" class="box" aria-live="polite"></div></section>
+
+<section id="t3" hidden><div class="tools" role="group" aria-label="Choose a graph tool">
+<button data-act="type" data-id="bar" id="b-bar">📊 Bar graph</button><button data-act="type" data-id="pie" id="b-pie">🥧 Pie chart</button></div>
+<div id="tdesc"></div>
+<div class="two" style="margin-top:8px"><div><label for="ttl"><b>Graph title</b></label><input type="text" id="ttl"></div><div class="tools" id="axl"><div><label for="xl">Horizontal label</label><input type="text" id="xl"></div><div><label for="yl">Vertical label</label><input type="text" id="yl"></div></div></div>
+<div class="tools" id="opts"></div>
+<ul id="mini"></ul><div id="ask"></div><div id="gw"></div><div id="info" class="ok" aria-live="polite"></div><div id="leg"></div>
+<div class="tools"><button data-act="keep" class="pri">⭐ Keep this graph for my review</button><button data-act="undo">↶ Undo</button></div>
+<p id="kept"></p></section>
+
+<section id="t4" hidden><h2>Review &amp; message</h2><div id="review" style="display:block"></div>
+<div class="noprint"><h3>My explanation</h3>
+<p><label for="r1"><b>My graph helps readers notice…</b></label> <small>(use two counts, a comparison or a part of the whole)</small><textarea id="r1"></textarea></p>
+<p><label for="r2"><b>I chose this graph because…</b></label><textarea id="r2"></textarea></p>
+<p><label for="r3"><b>My message for families thinking about getting a pet is…</b></label><textarea id="r3"></textarea></p>
+<details><summary>Deeper thinking: What can these data not tell us?</summary><p><small>Separate what you <b>observe</b> from what you <b>suggest</b>. <span id="r4h"></span></small></p><textarea id="r4" aria-label="What can these data not tell us?"></textarea></details>
+<details><summary>Sentence starters</summary><ul id="ss"></ul></details>
+<p>Typed answers are ready for teacher or peer discussion.</p></div>
+<button data-act="print" class="noprint pri">Submit</button> <button data-act="copy" class="noprint">📋 Copy my explanation</button>
+<textarea id="cp" hidden readonly aria-label="Copy this text"></textarea></section>
+</main></div>
+<div id="tour" hidden><div id="spot"></div><div id="tip" role="dialog" aria-labelledby="tt"><div id="tbar"><i id="tfill"></i></div><b id="tt"></b><p id="tx"></p><div><small id="tc"></small> <button class="sm" data-tour="play" id="tplay">⏸ Pause</button><button class="sm" data-tour="back">◀ Back</button><button class="sm pri" data-tour="next" id="tnext">Next ▶</button><button class="sm" data-tour="end">Skip tutorial</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ORIGINAL RECORDS – never modified */
+const ACTS={"a": {"rec": {"c608": {"label": "Confirmed cases", "when": "2025", "value": 608, "unit": "cases", "kind": "prog", "icon": "📋", "src": "Paragraph 2", "yl": "Number of cases"}, "wel": {"label": "Poor welfare or neglect", "when": "2025", "value": 470, "unit": "cases", "kind": "part", "icon": "🩺", "src": "Paragraph 2", "yl": "Number of cases", "w": "cs"}, "cru": {"label": "Cruelty or abuse", "when": "2025", "value": 138, "unit": "cases", "kind": "part", "icon": "⚠️", "src": "Paragraph 2", "yl": "Number of cases", "w": "cs"}, "liv": {"label": "Poor living conditions", "when": "2025", "value": 233, "unit": "cases", "kind": "part", "icon": "🏠", "src": "Paragraph 3", "yl": "Number of cases", "w": "wf"}, "fall": {"label": "Animals falling from heights", "when": "2025", "value": 88, "unit": "cases", "kind": "part", "icon": "🪟", "src": "Paragraph 3", "yl": "Number of cases", "w": "wf"}, "unat": {"label": "Pets left unattended", "when": "2025", "value": 41, "unit": "cases", "kind": "part", "icon": "⏳", "src": "Paragraph 3", "yl": "Number of cases", "w": "wf"}}, "wh": {"cs": {"value": 608, "pc": false, "u": "cases", "label": "all the animal cruelty and welfare cases SPCA confirmed in 2025", "of": "confirmed cases", "rem": "Remaining cases"}, "wf": {"value": 470, "pc": false, "u": "cases", "label": "all the poor welfare or neglect cases in 2025", "of": "poor welfare or neglect cases", "rem": "Other welfare problems"}}, "art": "\n<details open><summary>📰 Caring for Animals in Singapore</summary>\n<p>Having a pet can bring joy to a family, but it also comes with responsibilities. Pets need food, a clean and safe place to live, attention and medical care. Unfortunately, some animals in Singapore do not receive the care they need.</p>\n<p>According to a report by the Society for the Prevention of Cruelty to Animals (SPCA), <b class=\"f\">608 animal cruelty and welfare cases</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"c608\" aria-label=\"Collect this fact: 608 animal cruelty and welfare cases\">＋ Collect</button> were confirmed in 2025. Of these, <b class=\"f\">470 cases</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"wel\" aria-label=\"Collect this fact: 470 cases\">＋ Collect</button> involved poor welfare or neglect, while <b class=\"f\">138</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"cru\" aria-label=\"Collect this fact: 138\">＋ Collect</button> involved cruelty or abuse.</p>\n<p>Poor welfare happens when an animal's basic needs are not properly met. SPCA investigated different problems involving animals in 2025. There were <b class=\"f\">233 cases</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"liv\" aria-label=\"Collect this fact: 233 cases\">＋ Collect</button> involving poor living conditions, while <b class=\"f\">88 cases</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"fall\" aria-label=\"Collect this fact: 88 cases\">＋ Collect</button> involved animals falling from heights. Another <b class=\"f\">41 cases</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"unat\" aria-label=\"Collect this fact: 41 cases\">＋ Collect</button> involved pets being left unattended. Other welfare problems were also investigated.</p>\n<p>SPCA reminds the public that caring for animals means more than simply providing food. For example, owners should ensure that their pets have clean living spaces, receive proper attention and cannot accidentally fall from windows or balconies.</p>\n<p>Although the number of confirmed cases decreased from 2024 to 2025, animal welfare remains a concern. By understanding these problems, we can help encourage responsible pet ownership in Singapore.</p>\n<p><small><i>Adapted from CNA, 2 February 2026, based on SPCA's 2025 findings.</i></small></p>\n</details>\n<details><summary>🔗 Source</summary><ul><li>CNA, 2 February 2026, based on SPCA's 2025 findings</li></ul></details>\n<details><summary>🖱️ How to collect and choose facts</summary><ol><li>Press <b>＋ Collect</b> beside a number in the article.</li><li>It appears in the Organise tab with a tick box.</li><li>Tick the facts you want in your graph, untick the others, and use ▲ ▼ to reorder them.</li></ol></details>\n", "starters": ["Which kinds of welfare problems were most common?", "What part of the confirmed cases involved poor welfare or neglect?", "How do the numbers of different welfare problems compare?"], "ss": ["“___ cases involved ___, which is ___ more than ___.”", "“___ out of ___ confirmed cases were ___.”", "“The most common problem was ___ with ___ cases.”"], "r4": "The article does not show why owners did not meet their pets’ needs, how many animals in Singapore are not cared for properly, or how many cases there were in 2024. Remember that cases are not the same as animals.", "src": "Source: Adapted from CNA, 2 February 2026, based on SPCA's 2025 findings."}, "b": {"rec": {"y22": {"label": "2022", "when": "2022", "value": 96, "unit": "animals", "kind": "time", "icon": "🐾", "src": "Paragraph 2", "yl": "Number of animals", "y": 2022, "ser": "tot"}, "y23": {"label": "2023", "when": "2023", "value": 285, "unit": "animals", "kind": "time", "icon": "🐾", "src": "Paragraph 2", "yl": "Number of animals", "y": 2023, "ser": "tot"}, "y24": {"label": "2024", "when": "2024", "value": 257, "unit": "animals", "kind": "time", "icon": "🐾", "src": "Paragraph 2", "yl": "Number of animals", "y": 2024, "ser": "tot"}, "sm": {"label": "Small animals (such as hamsters, guinea pigs, rabbits and terrapins)", "when": "2023", "value": 50, "unit": "per cent", "kind": "part", "icon": "🐰", "src": "Paragraph 3", "yl": "Per cent of abandoned animals", "w": "ab"}, "cat": {"label": "Cats", "when": "2023", "value": 45, "unit": "per cent", "kind": "part", "icon": "🐱", "src": "Paragraph 3", "yl": "Per cent of abandoned animals", "w": "ab"}, "dog": {"label": "Dogs", "when": "2023", "value": 5, "unit": "per cent", "kind": "part", "icon": "🐶", "src": "Paragraph 3", "yl": "Per cent of abandoned animals", "w": "ab"}}, "wh": {"ab": {"value": 100, "pc": true, "u": "per cent", "label": "all the animals SPCA attended to in abandonment cases in 2023", "of": "abandoned animals", "rem": "Remaining animals"}}, "art": "\n<details open><summary>📰 When Pets Are Left Behind</summary>\n<p>Many families in Singapore enjoy having pets. Whether it is a dog, cat, hamster or rabbit, every pet needs food, shelter, attention and proper care. However, some pets are abandoned when their owners can no longer care for them.</p>\n<p>The Society for the Prevention of Cruelty to Animals (SPCA) reported a worrying increase in pet abandonment. In 2022, SPCA attended to abandonment cases involving <b class=\"f\">96 animals</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"y22\" aria-label=\"Collect this fact: 96 animals\">＋ Collect</button>. This number rose sharply to <b class=\"f\">285 animals</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"y23\" aria-label=\"Collect this fact: 285 animals\">＋ Collect</button> in 2023. Although the number fell to <b class=\"f\">257 animals</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"y24\" aria-label=\"Collect this fact: 257 animals\">＋ Collect</button> in 2024, pet abandonment remained a concern.</p>\n<p>Interestingly, not all abandoned animals were cats and dogs. In 2023, <b class=\"f\">50%</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"sm\" aria-label=\"Collect this fact: 50%\">＋ Collect</button> of the abandoned animals were small animals, such as hamsters, guinea pigs, rabbits and terrapins. Cats made up <b class=\"f\">45%</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"cat\" aria-label=\"Collect this fact: 45%\">＋ Collect</button> of the abandoned animals, while dogs accounted for the remaining <b class=\"f\">5%</b> <button class=\"sm cb\" data-act=\"collect\" data-id=\"dog\" aria-label=\"Collect this fact: 5%\">＋ Collect</button>.</p>\n<p>Small animals may seem easier to care for because of their size. However, they still need suitable living spaces, proper food and regular attention. Some abandoned animals were found without enough food or water.</p>\n<p>Keeping a pet is a long-term commitment. Before bringing a pet home, families should consider whether they have enough time, money and space to care for it throughout its life.</p>\n<p><small><i>Adapted from CNA, 31 January 2024, with additional 2024 data from SPCA's Animal Cruelty and Welfare Report 2024, published in January 2025.</i></small></p>\n</details>\n<details><summary>🔗 Sources</summary><ul>\n<li><a href=\"https://www.channelnewsasia.com/singapore/animal-cruelty-abandonment-cases-2023-spca-report-4087421\" target=\"_blank\" rel=\"noopener\">CNA: SPCA sees ‘alarming increase’ in pet abandonment cases, 31 January 2024</a></li>\n<li><a href=\"https://spca.org.sg/downloads/ANIMAL_CRUELTY_%26_WELFARE_REPORT_2024.pdf\" target=\"_blank\" rel=\"noopener\">SPCA: Animal Cruelty &amp; Welfare Report 2024</a></li></ul></details>\n<details><summary>🖱️ How to collect and choose facts</summary><ol><li>Press <b>＋ Collect</b> beside a number in the article.</li><li>It appears in the Organise tab with a tick box.</li><li>Tick the facts you want in your graph, untick the others, and use ▲ ▼ to reorder them.</li></ol></details>\n", "starters": ["How did the number of abandoned animals change over the years?", "Which kinds of animals were abandoned more or less often?", "What part of the abandoned animals belonged to a particular group?"], "ss": ["“In 2023, ___ animals were abandoned, which is ___ more than in 2022.”", "“___ out of every 100 abandoned animals were ___.”", "“The number went from ___ to ___ between ___ and ___.”"], "r4": "The records do not show why owners abandoned their pets, how many pets are abandoned in all of Singapore, or which owners are more responsible.", "src": "Source: Adapted from CNA, 31 January 2024, with additional 2024 data from SPCA's Animal Cruelty and Welfare Report 2024, published in January 2025."}};
+const fmt=n=>n.toLocaleString('en-US'),qv=r=>(r.q?r.q+' ':'')+fmt(r.value),gcd=(a,b)=>b?gcd(b,a%b):a;
+let REC,WH,ACT='a',S;const hist=[];let rt=0;
+try{const v=localStorage.getItem('petstudio2-act');if(v&&ACTS[v])ACT=v}catch(e){}
+const fresh=()=>({tab:1,collected:[],org:[],groups:[],labels:{},colors:{},sel:[],type:'bar',title:'',xl:'',yl:'',scale:0,frac:false,pct:false,remaining:false,fact:null,pk:null,gc:0,snaps:[],q:'',r1:'',r2:'',r3:'',r4:''});
+const save=()=>{try{localStorage.setItem('petstudio2-'+ACT,JSON.stringify(S));localStorage.setItem('petstudio2-act',ACT)}catch(e){}};
+function setAct(k){ACT=k;const c=ACTS[k];REC=c.rec;WH=c.wh;S=fresh();try{const v=localStorage.getItem('petstudio2-'+k);if(v)Object.assign(S,JSON.parse(v))}catch(e){}if(S.type!='pie')S.type='bar';hist.length=0;
+$('art').innerHTML=c.art;$('st').innerHTML=c.starters.map(t=>`<button class="sm" data-act="starter" data-id="${esc(t)}">${esc(t)}</button>`).join('');$('ss').innerHTML=c.ss.map(t=>`<li>${esc(t)}</li>`).join('');$('r4h').textContent=c.r4;
+document.querySelectorAll('#acts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==k));sync()}
+const PAL=['#e0662c','#2f7d6d','#5b6bd6','#c9a227','#b84a8f','#4a9fd4','#8a5a3c','#6a9a2f'];
+const NAMES={bar:'Bar graph',pie:'Pie chart',line:'Line graph'};
+const SHOW={bar:'A bar graph compares amounts in separate categories (or years). Longer bars mean larger numbers; read the number axis.',pie:'A pie chart shows how parts make up ONE whole. You must know the whole.',line:'A line graph shows how a number changes across time. Each point is a recorded year, placed in order with equal gaps for equal time.'};
+/* STUDENT STATE */
+const KEEP=['collected','org','groups','labels','colors','remaining','gc'];
+function snap(){hist.push(JSON.stringify(KEEP.reduce((o,k)=>(o[k]=S[k],o),{})));if(hist.length>60)hist.shift()}
+function msg(t){$('status').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('status').textContent='',6000)}
+function items(){return S.org.map(id=>{const r=REC[id],c=S.colors[id]||0;return{id,label:S.labels[id]||r.label,when:r.when,y:r.y,ser:r.ser,w:r.w,yl:r.yl,value:r.value,q:r.q,unit:r.unit,kind:r.kind,icon:r.icon,col:PAL[c%8]}})}
+const graphItems=()=>items().filter(i=>S.sel.includes(i.id));
+function addOrg(id){S.org.push(id);if(S.colors[id]==null)S.colors[id]=Object.keys(S.colors).length%8}
+function wrap(s,n){const w=String(s).split(' '),l=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){l.push(c);c=x}else c=(c+' '+x).trim()});l.push(c);return l}
+function scaleFor(vals){const max=Math.max(...vals),min=Math.min(...vals),ST=[1,2,5,10,20,25,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000];
+const canZoom=vals.length>=2&&min>0&&(max-min)<max*0.6,zoom=canZoom&&(S.zoom===undefined?S.type=='line':S.zoom);
+const mk=st=>{let b=0;if(zoom){b=Math.floor(min/st)*st;if(min-b<st*0.3)b=Math.max(0,b-st)}const top=Math.ceil(max/st)*st,n=(top-b)/st;return{step:st,base:b,top,n}};
+let o=ST.map(mk).filter(x=>zoom?(x.n>=3&&x.n<=10):(x.n>=2&&x.n<=12));if(!o.length)o=[{step:1,base:0,top:Math.max(1,Math.ceil(max)),n:Math.ceil(max)}];
+const c=o.find(x=>x.step==S.scale)||o.find(x=>x.n>=4&&x.n<=8)||o[o.length-1];
+return{step:c.step,base:c.base,top:Math.max(c.top,c.base+c.step),opts:o.map(x=>x.step),zoomed:c.base>0,canZoom}}
+const sameSer=it=>it.every(i=>i.kind=='time')&&new Set(it.map(i=>i.ser)).size==1,defX=it=>sameSer(it)?'Year':'What was counted',defY=it=>{const u=[...new Set(it.map(i=>i.yl))];return u.length>1?'Amount (see the labels)':u[0]};
+function axes(sc,W,H,L,T,B,R,it){let s='';const ph=H-T-B,rg=sc.top-sc.base;for(let v=sc.base;v<=sc.top;v+=sc.step){const y=T+ph-(v-sc.base)/rg*ph;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${v==sc.base?'#333':'#ddd'}" stroke-width="${v==sc.base?2:1}"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="13">${fmt(v)}</text>`}
+const yb=T+ph;if(sc.zoomed)s+=`<rect x="${L-6}" y="${yb-24}" width="12" height="10" fill="#fff"/><path d="M${L-8} ${yb-24}l16 -5M${L-8} ${yb-14}l16 -5" stroke="#333" stroke-width="2" fill="none"/><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="#b3501a">Axis starts at ${fmt(sc.base)}, not 0</text>`;
+return s+`<line x1="${L}" x2="${L}" y1="${T}" y2="${yb}" stroke="#333" stroke-width="2"/><text transform="translate(16 ${T+ph/2}) rotate(-90)" text-anchor="middle" font-size="14">${esc(S.yl||defY(it))}</text><text x="${(L+W-R)/2-(sc.zoomed?40:0)}" y="${H-6}" text-anchor="middle" font-size="14">${esc(S.xl||defX(it))}</text>`}
+const head=(W,t)=>`<text x="${W/2}" y="22" text-anchor="middle" font-size="17" font-weight="700">${esc(t||'(add a title)')}</text>`;
+function bar(it){const W=640,H=420,L=86,R=16,T=40,B=110,pw=W-L-R,ph=H-T-B,sc=scaleFor(it.map(i=>i.value)),n=it.length,bw=pw/n;
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph">${head(W,S.title)}${axes(sc,W,H,L,T,B,R,it)}`;
+it.forEach((d,i)=>{const h=(d.value-sc.base)/(sc.top-sc.base)*ph,x=L+i*bw+bw*.2;s+=`<rect data-i="${i}" tabindex="0" role="button" aria-label="${esc(d.label)} bar" x="${x}" y="${T+ph-h}" width="${bw*.6}" height="${h}" fill="${d.col}" stroke="#222" stroke-width="${S.pk===i?5:1.5}"/>`;
+s+=`<text x="${L+i*bw+bw/2}" y="${T+ph+18}" text-anchor="middle" font-size="12">${wrap(d.label,n>4?11:16).map((l,k)=>`<tspan x="${L+i*bw+bw/2}" dy="${k?14:0}">${esc(l)}</tspan>`).join('')}</text>`});
+const d=it[S.pk];return{svg:s+'</svg>',info:(d?`${d.label}: ${qv(d)} ${d.unit} (${d.when}).`:'Click or tap a bar to see its exact count.')+(sc.zoomed?` The vertical axis starts at ${fmt(sc.base)}, not 0.`:''),sc}}
+function line(it){if(it.length<2)return{warn:'A line graph needs at least two points. Collect more evidence from the article. (Nothing is invented for missing years.)'};
+const tm=sameSer(it);if(tm)it=it.slice().sort((a,b)=>a.y-b.y);
+const W=640,H=tm?400:460,L=86,R=40,T=40,B=tm?70:120,pw=W-L-R,ph=H-T-B,sc=scaleFor(it.map(i=>i.value)),n=it.length,y0=tm?it[0].y:0,y1=tm?it[n-1].y:0;
+const XY=y=>L+pw*(y-(y0-.5))/(y1-y0+1),X=tm?(i=>XY(it[i].y)):(i=>L+pw*(i+.5)/n),Y=v=>T+ph-(v-sc.base)/(sc.top-sc.base)*ph;
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line graph">${head(W,S.title)}${axes(sc,W,H,L,T,B,R,it)}`;
+if(tm)for(let y=y0;y<=y1;y++){const x=XY(y);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph+6}" stroke="#e5e5e5"/><text x="${x}" y="${T+ph+20}" text-anchor="middle" font-size="13">${y}</text>`}
+s+=`<polyline fill="none" stroke="#2f7d6d" stroke-width="3" points="${it.map((d,i)=>X(i)+','+Y(d.value)).join(' ')}"/>`;
+it.forEach((d,i)=>{s+=`<circle data-i="${i}" tabindex="0" role="button" aria-label="${esc(tm?d.when:d.label)} point" cx="${X(i)}" cy="${Y(d.value)}" r="${S.pk===i?11:8}" fill="#e0662c" stroke="#222" stroke-width="2"/>`+(tm?'':`<text x="${X(i)}" text-anchor="middle" font-size="12">${wrap(d.label,n>4?11:16).map((l,k)=>`<tspan x="${X(i)}" y="${T+ph+18+k*14}">${esc(l)}</tspan>`).join('')}</text>`)});
+const d=it[S.pk];return{svg:s+'</svg>',info:(d?`${tm?d.when:d.label}: ${qv(d)} ${d.unit}. `:'Click a point to see its exact count. ')+'Joining points helps you see change between recorded times.'+(sc.zoomed?` The vertical axis starts at ${fmt(sc.base)}, not 0.`:''),sc}}
+function pie(it){const sum=it.reduce((a,i)=>a+i.value,0),ps=it.every(i=>i.kind=='part')&&new Set(it.map(i=>i.w)).size==1,W0=ps?WH[it[0].w]:null,WV=ps?W0.value:0;let list=it.slice(),wh=ps?WV:sum;
+if(ps&&sum<WV){if(!S.remaining)return{ask:'Have you included every part of your whole? This pie stands for '+W0.label+' ('+(W0.pc?'100 per cent':fmt(WV)+' '+W0.u)+'), but your parts add up to '+fmt(sum)+' '+W0.u+'.',miss:Object.keys(REC).filter(k=>REC[k].w==it[0].w&&!it.some(i=>i.id==k)).length,rem:W0.rem};list.push({id:'rem',label:W0.rem,value:WV-sum,col:'#9a9a9a',icon:'❔'})}
+const W=640,H=430,cx=320,cy=235,r=125;let a=-Math.PI/2,s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pie chart">${head(W,S.title)}<text x="${W/2}" y="42" text-anchor="middle" font-size="13">${ps?esc('Whole: '+W0.label+' ('+(W0.pc?'100 per cent':fmt(WV)+' '+W0.u)+')'):'Whole used here: everything you ticked added together ('+fmt(wh)+')'}</text>`;
+list.forEach((d,i)=>{const b=a+d.value/wh*Math.PI*2,m=(a+b)/2,p=t=>[cx+r*Math.cos(t),cy+r*Math.sin(t)],[x1,y1]=p(a),[x2,y2]=p(b),sel=S.pk===i;
+s+=list.length==1?`<circle data-i="${i}" tabindex="0" role="button" aria-label="${esc(d.label)}" cx="${cx}" cy="${cy}" r="${r}" fill="${d.col}" stroke="#222" stroke-width="2"/>`:`<path data-i="${i}" tabindex="0" role="button" aria-label="${esc(d.label)} sector" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${x2} ${y2}Z" fill="${d.col}" stroke="#222" stroke-width="${sel?5:2}"/>`;
+const lx=cx+(r+14)*Math.cos(m),ly=cy+(r+14)*Math.sin(m),c=Math.cos(m);
+s+=`<text x="${lx}" y="${ly}" text-anchor="${c>.2?'start':c<-.2?'end':'middle'}" font-size="12">${wrap(d.label,16).map((l,k)=>`<tspan x="${lx}" dy="${k?13:0}">${esc(l)}</tspan>`).join('')}</text>`;a=b});
+const d=list[S.pk];let info='Click or tap a sector to see its part of the whole.';
+if(d){const g=gcd(d.value,wh);info=ps?d.label+': '+(W0.pc?`${fmt(d.value)} out of every 100 ${W0.of}.`:`${fmt(d.value)} out of ${fmt(WV)} ${W0.of}.`):`${d.label}: ${fmt(d.value)} out of ${fmt(wh)}.`;if(S.frac)info+=` Fraction: ${fmt(d.value)}/${fmt(wh)}, which is the same as ${d.value/g}/${wh/g}.`;if(S.pct)info+=` About ${Math.round(d.value/wh*100)}%.`}
+return{svg:s+'</svg>',info,leg:'<ul>'+list.map((d,i)=>`<li class="row"><span class="sw" style="background:${d.col}"></span>${d.icon} ${esc(d.label)}</li>`).join('')+'</ul>'}}
+function build(){const it=graphItems();if(!it.length)return{warn:items().length?'No facts are ticked. Go to Organise and tick the facts you want in your graph.':'The graph workspace is empty. Collect facts from the article, then add them to your organiser.'};return{bar,pie}[S.type](it)}
+function btns(it,full){return `<button class="sm" data-act="up" data-id="${it.id}" aria-label="Move ${esc(it.label)} up">▲</button><button class="sm" data-act="down" data-id="${it.id}" aria-label="Move ${esc(it.label)} down">▼</button><button class="sm" data-act="col" data-id="${it.id}" aria-label="Change colour">🎨</button>`+(full?`<button class="sm" data-act="rm" data-id="${it.id}" aria-label="Remove ${esc(it.label)} from my selection">✕ Remove</button>`:`<button class="sm" data-act="untick" data-id="${it.id}">✕ Leave out of graph</button>`)}
+const KL={time:' · one point in a series',prog:'',part:' · a part of a whole',sub:' · part of another group'};
+function row(it,full){const sel=S.sel.includes(it.id);return `<li class="row ${sel?'sel':''}"><span class="sw" style="background:${it.col}"></span>`+(full?`<input type="checkbox" data-tick="${it.id}" ${sel?'checked':''} aria-label="Tick ${esc(it.label)} for my graph" style="width:24px;height:24px">`:'')+`<span>${it.icon}</span>`+(full?`<input class="lab" data-lab="${it.id}" value="${esc(it.label)}" aria-label="Display label">`:`<b>${esc(it.label)}</b>`)+`<span class="n">${qv(it)} ${it.unit} · ${it.when}${KL[it.kind]}</span>${btns(it,full)}</li>`}
+function draw(){
+for(let i=1;i<=4;i++){$('t'+i).hidden=S.tab!=i;document.querySelector(`#tabs [data-id="${i}"]`).classList.toggle('on',S.tab==i)}
+$('cnt').textContent=S.collected.length?`(${S.collected.length})`:'';
+document.querySelectorAll('.cb').forEach(b=>{const c=S.collected.includes(b.dataset.id);b.textContent=c?'✔ Collected':'＋ Collect';b.classList.toggle('pri',c)});
+const it=items();$('org').innerHTML=it.length?it.map(i=>row(i,true)).join(''):'<li class="box">No facts collected yet. Select a highlighted number in the article, then press Collect this fact.</li>';
+const sv=it.filter(i=>S.sel.includes(i.id));$('calc').innerHTML=sv.length==2?`Difference between the two ticked rows: <b>${fmt(Math.abs(sv[0].value-sv[1].value))}</b>${sv[0].unit==sv[1].unit?' '+sv[0].unit:' (these rows use different units)'}`:'<small>Tick two rows to see the difference between them.</small>';
+['bar','pie'].forEach(t=>$('b-'+t).setAttribute('aria-pressed',S.type==t));
+$('tdesc').innerHTML=`<details><summary>What can this tool show?</summary><p>${SHOW[S.type]}</p></details>`;
+const gi=graphItems();$('mini').innerHTML=gi.map(i=>row(i,false)).join('');
+const g=build();$('ask').innerHTML=g.warn?`<div class="warn">${g.warn}</div>`:g.ask?`<div class="warn">${g.ask}<br>${g.miss?'<button data-act="addMissing">Add the missing parts</button>':''}<button data-act="remain">Include a “${esc(g.rem)}” sector</button></div>`:g.note?`<div class="warn">${g.note}</div>`:'';
+$('axl').hidden=S.type=='pie';$('gw').innerHTML=g.svg||'';$('info').hidden=!g.svg;$('info').textContent=g.info||'';$('leg').innerHTML=g.leg||'';
+let o='';if(S.type=='pie')o=`<label><input type="checkbox" id="ofr" ${S.frac?'checked':''}> Show fractions</label> <label><input type="checkbox" id="opc" ${S.pct?'checked':''}> Show approximate percentages</label>`;
+else if(g.sc){o=`<label><input type="checkbox" id="ozm" ${g.sc.zoomed?'':'checked'} ${g.sc.canZoom?'':'disabled'}> Start the axis at 0</label><div><label for="osc">Scale step</label><select id="osc">${g.sc.opts.map(x=>`<option value="${x}" ${x==g.sc.step?'selected':''}>${fmt(x)}</option>`).join('')}</select></div>`;if(S.type=='bar')o+=`<button data-act="sort">Sort largest → smallest</button>`}
+if($('opts').dataset.k!=o){$('opts').innerHTML=o;$('opts').dataset.k=o}
+if(S.tab==4)review();
+$('kept').innerHTML=S.snaps.length?`Graphs kept for your review: ${S.snaps.length}`:'Press “Keep this graph for my review” when you are happy with it. You can keep more than one to compare.';
+save()}
+function sync(){['q','r1','r2','r3','r4'].forEach(k=>$(k).value=S[k]);$('ttl').value=S.title;$('xl').value=S.xl;$('yl').value=S.yl}
+function review(){const it=items(),n=S.snaps.length;$('review').innerHTML=`<p><b>Question:</b> ${esc(S.q)||'<i>(not written yet)</i>'}</p><h3>Organised data</h3>`+(it.length?`<table><tr><th>Label</th><th>Year or period</th><th>Amount</th></tr>${it.map(i=>`<tr><td>${esc(i.label)}</td><td>${i.when}</td><td>${qv(i)} ${i.unit}</td></tr>`).join('')}</table>`:'<p><i>No data yet.</i></p>')+`<h3>My kept graph${n>1?'s':''}</h3>`+(n?S.snaps.map((g,i)=>`<div class="box">${g.svg}<div class="noprint"><button class="sm" data-act="sup" data-id="${i}" ${i?'':'disabled'}>▲ Move up</button><button class="sm" data-act="sdown" data-id="${i}" ${i<n-1?'':'disabled'}>▼ Move down</button><button class="sm" data-act="sdel" data-id="${i}">✕ Delete graph</button></div></div>`).join(''):'<p><i>No graph kept yet. Go to the Graph tab and press “Keep this graph for my review”.</i></p>')+`<h3>Explanation</h3><p>${['r1','r2','r3','r4'].map((k,i)=>S[k]?`<b>${['My graph helps readers notice','I chose this graph because','My message for families','What these data cannot tell us'][i]}:</b> ${esc(S[k])}<br>`:'').join('')||'<i>Write your explanation below.</i>'}</p><p><small>${esc(ACTS[ACT].src)}</small></p>`}
+function act(a,id){switch(a){
+case'collect':if(S.collected.includes(id)){msg('You already collected that fact.');break}snap();S.collected.push(id);addOrg(id);if(!S.sel.includes(id))S.sel.push(id);msg('Collected. Find it in the Organise tab: tick or untick it to choose what goes in your graph.');break;
+case'tab':S.tab=+id;break;
+case'starters':$('st').hidden=!$('st').hidden;return;
+case'starter':S.q=id;$('q').value=id;break;
+case'up':case'down':{const vis=S.tab==3?S.org.filter(x=>S.sel.includes(x)):S.org,t=vis[vis.indexOf(id)+(a=='up'?-1:1)];if(!t)break;snap();const i=S.org.indexOf(id),j=S.org.indexOf(t);[S.org[i],S.org[j]]=[S.org[j],S.org[i]];break}
+case'untick':S.sel=S.sel.filter(x=>x!=id);break;
+case'rm':snap();S.org=S.org.filter(x=>x!=id);S.sel=S.sel.filter(x=>x!=id);S.collected=S.collected.filter(x=>x!=id);break;
+case'col':S.colors[id]=((S.colors[id]||0)+1)%8;break;
+case'undo':if(!hist.length){msg('Nothing to undo.');break}Object.assign(S,JSON.parse(hist.pop()));S.sel=[];break;
+case'reset':{const b=$('rst');if(!rt){rt=1;b.textContent='Sure? Press again to erase everything';setTimeout(()=>{rt=0;b.textContent='Start again'},4000);return}
+rt=0;b.textContent='Start again';snap();Object.assign(S,{collected:[],org:[],groups:[],labels:{},colors:{},sel:[],remaining:false,snaps:[],title:'',xl:'',yl:'',q:'',r1:'',r2:'',r3:'',r4:'',pk:null,fact:null});sync();break}
+case'type':S.type=id;S.pk=null;S.zoom=undefined;S.scale=0;break;
+case'sort':snap();S.org=items().sort((a,b)=>b.value-a.value).map(i=>i.id);break;
+case'bar':break;
+case'addMissing':snap();{const tp=graphItems().filter(i=>i.kind=='part'),w0=tp[0]&&tp[0].w;Object.keys(REC).filter(k=>REC[k].kind=='part'&&REC[k].w==w0).forEach(k=>{if(!S.collected.includes(k))S.collected.push(k);if(!S.org.includes(k))addOrg(k);if(!S.sel.includes(k))S.sel.push(k)})}S.remaining=false;break;
+case'activity':save();setAct(id);break;
+case'remain':S.remaining=true;break;
+case'keep':{const g=build();if(!g.svg){msg('Build a graph first.');return}if(S.snaps.some(x=>x.svg==g.svg)){msg('This graph is already kept.');return}S.snaps.push({type:S.type,svg:g.svg,title:S.title});msg('Graph kept. You can find it on the Review page.');break}
+case'sup':case'sdown':{const i=+id,j=i+(a=='sup'?-1:1);if(j<0||j>=S.snaps.length)break;[S.snaps[i],S.snaps[j]]=[S.snaps[j],S.snaps[i]];break}
+case'sdel':S.snaps.splice(+id,1);break;
+case'print':try{window.print()}catch(e){msg('Printing is not available here. Use “Copy my explanation” instead.')}return;
+case'copy':{const it=items(),t=`Question: ${S.q}\nData: ${it.map(i=>i.label+' ('+i.when+'): '+qv(i)+' '+i.unit).join('; ')}\nGraphs: ${S.snaps.map(g=>NAMES[g.type]+' – '+g.title).join('; ')}\nMy graph helps readers notice: ${S.r1}\nI chose this graph because: ${S.r2}\nMy message for families: ${S.r3}\nWhat these data cannot tell us: ${S.r4}`;
+const fb=()=>{const c=$('cp');c.hidden=false;c.value=t;c.select();msg('Press Ctrl+C (or copy) to copy the selected text.')};
+try{navigator.clipboard.writeText(t).then(()=>msg('Copied!'),fb)}catch(e){fb()}return}}
+draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b.dataset.id);return}
+const d=e.target.closest('[data-i]');if(d){S.pk=+d.dataset.i;draw()}});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('.f,[data-i]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.tick){const i=S.sel.indexOf(t.dataset.tick);i<0?S.sel.push(t.dataset.tick):S.sel.splice(i,1);draw()}
+else if(t.dataset.lab){S.labels[t.dataset.lab]=t.value.trim()||REC[t.dataset.lab]?.label||'Group';draw()}
+else if(t.id=='ozm'){S.zoom=!t.checked;S.scale=0;draw()}else if(t.id=='osc'){S.scale=+t.value;draw()}else if(t.id=='ofr'){S.frac=t.checked;draw()}else if(t.id=='opc'){S.pct=t.checked;draw()}});
+document.addEventListener('input',e=>{const t=e.target,m={q:'q',r1:'r1',r2:'r2',r3:'r3',r4:'r4',ttl:'title',xl:'xl',yl:'yl'};if(m[t.id]){S[m[t.id]]=t.value;if(['ttl','xl','yl'].includes(t.id))draw();else save()}});
+
+/* GUIDED WALKTHROUGH: plays by itself when the app opens; students can pause, step or skip */
+const TOUR=[
+{tab:1,sel:'header',title:'Welcome to Pet Care Data Studio',text:'This short tour shows what each part does. It plays by itself. Press Pause to read slowly, or Skip tutorial to start right away.'},
+{tab:1,sel:'#art .cb',title:'Collect facts',text:'Read the article. When you see a number you want to use, press ＋ Collect beside it. The number joins your list of facts with its label and year.'},
+{tab:1,sel:'#tabs',title:'Your four steps',text:'Question, Organise, Graph and Review. Click a tab to move around. You can go back to any step at any time.'},
+{tab:1,sel:'#q',title:'Choose your question',text:'What do you want families to notice? Type your question here. You can change it later. Stuck? Press “Help me get started”.'},
+{tab:2,sel:'#org',alt:'#t2',title:'Organise your facts',text:'Collected facts appear here. Tick the facts you want in your graph and untick the others. Use ▲ ▼ to reorder, and ✕ to remove a fact.'},
+{tab:3,sel:'[role=group][aria-label="Choose a graph tool"]',title:'Pick a graph tool',text:'Bar graph or pie chart. Try one, then try the other. Your ticked facts stay when you switch tools.'},
+{tab:3,sel:'#ttl',title:'Make your graph clear',text:'Give your graph a title that says what and when. Check the labels on the axes too.'},
+{tab:3,sel:'#opts',alt:'#t3',title:'Choose a scale',text:'On a bar graph you can change the scale step, or choose where the axis starts. Click a bar or slice to see its exact number.'},
+{tab:3,sel:'[data-act="keep"]',title:'Keep your graph',text:'Happy with your graph? Press Keep. Only kept graphs go to your review page, and you can keep more than one to compare.'},
+{tab:4,sel:'#r1',alt:'#t4',title:'Explain your message',text:'Finish the sentences using numbers from your graph. Write what your graph helps readers notice, why you chose it, and your message for families.'},
+{tab:4,sel:'[data-act="print"]',alt:'#t4',title:'Save your work',text:'When you finish, press Submit to print or save your summary as a PDF. Press Copy my explanation to paste your words where your teacher asks, such as your SLS answer box. Your work is not sent anywhere automatically, so save it before you close the page. Now it is your turn!'}];
+let ti=-1,tplay=true,ttimer=0,torig=1;const TMS=9000;
+function tourEnd(){clearTimeout(ttimer);const was=ti>=0;ti=-1;$('tour').hidden=true;try{localStorage.setItem('petstudio-tour','1')}catch(e){}if(was&&S.tab!=torig)act('tab',torig);scrollTo(0,0)}
+function tourPlace(){if(ti<0)return;const st=TOUR[ti];let el=document.querySelector(st.sel);if((!el||el.getBoundingClientRect().height<8)&&st.alt)el=document.querySelector(st.alt);if(!el)el=document.querySelector('main');
+const r0=el.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)el.scrollIntoView({block:'center'});
+const r=el.getBoundingClientRect(),sp=$('spot'),tp=$('tip'),pad=6,h=Math.min(r.height,innerHeight-40);
+sp.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+2*pad}px;height:${h+2*pad}px`;
+const th=tp.offsetHeight,tw=tp.offsetWidth;let y=r.top+h+pad+12;if(y+th>innerHeight-8)y=Math.max(8,r.top-th-pad-12);if(y<8||y+th>innerHeight-8)y=Math.max(8,innerHeight-th-8);
+tp.style.left=Math.max(8,Math.min(r.left,innerWidth-tw-8))+'px';tp.style.top=y+'px'}
+function tourTimer(){clearTimeout(ttimer);const f=$('tfill');f.style.transition='none';f.style.width='0';
+if(tplay&&ti<TOUR.length-1){requestAnimationFrame(()=>{f.style.transition='width '+TMS+'ms linear';f.style.width='100%'});ttimer=setTimeout(()=>tourShow(ti+1),TMS)}}
+function tourShow(i){if(ti<0)torig=S.tab;ti=Math.max(0,Math.min(TOUR.length-1,i));const st=TOUR[ti];if(S.tab!=st.tab)act('tab',st.tab);$('tour').hidden=false;
+$('tt').textContent=st.title;$('tx').textContent=st.text;$('tc').textContent=(ti+1)+' of '+TOUR.length;$('tnext').textContent=ti==TOUR.length-1?'Start ✔':'Next ▶';$('tplay').textContent=tplay?'⏸ Pause':'▶ Play';$('tplay').hidden=ti==TOUR.length-1;
+requestAnimationFrame(()=>{tourPlace();tourTimer()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b){const a=b.dataset.tour;if(a=='start'){tplay=true;tourShow(0)}else if(a=='next'){ti>=TOUR.length-1?tourEnd():tourShow(ti+1)}else if(a=='back')tourShow(ti-1);else if(a=='play'){tplay=!tplay;$('tplay').textContent=tplay?'⏸ Pause':'▶ Play';tourTimer()}else tourEnd();return}if(ti>=0)setTimeout(tourPlace,60)});
+document.addEventListener('keydown',e=>{if(ti>=0&&e.key=='Escape')tourEnd()});
+addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,true);
+setAct(ACT);draw();
+let seen=false;try{seen=!!localStorage.getItem('petstudio-tour')}catch(e){}
+if(!seen)tourShow(0);
+</script></body></html>
